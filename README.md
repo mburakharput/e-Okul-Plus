@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-3.1.2-2563EB" alt="Version 3.1.2" />
-  <img src="https://img.shields.io/badge/Manifest-V3-0EA5E9" alt="Manifest V3" />
-  <img src="https://img.shields.io/badge/Browser-Chrome%20%26%20Edge-0078D7" alt="Chrome & Edge" />
-  <img src="https://img.shields.io/badge/Privacy-100%25%20Local-059669" alt="100% Local" />
-  <img src="https://img.shields.io/badge/KVKK-Compliant-4F46E5" alt="KVKK Compliant" />
+  <img src="docs/badges/version.svg" alt="Version 3.1.2" />
+  <img src="docs/badges/manifest.svg" alt="Manifest V3" />
+  <img src="docs/badges/browser.svg" alt="Chrome &amp; Edge" />
+  <img src="docs/badges/privacy.svg" alt="100% Local" />
+  <img src="docs/badges/kvkk.svg" alt="KVKK Compliant" />
 </p>
 
 ---
