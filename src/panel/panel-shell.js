@@ -64,7 +64,7 @@
       el.title=tips[text]||(text.includes('Toplu Sil')?'Seçili sınıfın kitaplarını silme seçeneklerini açar.':el.matches('input[type=file]')?'Word, Excel, metin içeren PDF, CSV veya JSON kitap listesi seçin.':el.matches('select')?'Hazır kitap listesi için sınıf düzeyini seçin.':text?'Bu bölümü açmak veya kapatmak için tıklayın.':'');
     }
     const bar=document.createElement('div');bar.className='oa-shell-bar';
-    const grip=document.createElement('span');grip.className='oa-shell-grip';grip.textContent='🌷 Öğretmen Asistanı · '+OAWebExt.runtime.getManifest().version;grip.title='Tutun ve istediğiniz konuma sürükleyin';
+    const grip=document.createElement('span');grip.className='oa-shell-grip';grip.textContent='🌷 e-Okul+ · '+OAWebExt.runtime.getManifest().version;grip.title='Tutun ve istediğiniz konuma sürükleyin';
     const fold=document.createElement('button');fold.type='button';fold.title='Menüyü küçült / aç';
     bar.append(grip,fold);root.prepend(bar);
     const previousHeader=root.querySelector('header');

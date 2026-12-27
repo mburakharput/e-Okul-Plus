@@ -1,1 +1,114 @@
-(()=>{'use strict';if(!/\/IOK10018\.aspx$/i.test(location.pathname))return;const panel=document.createElement('section');panel.id='oa-sync-ready';panel.style.cssText='position:fixed;right:14px;bottom:14px;width:390px;max-width:95vw;max-height:75vh;overflow:auto;z-index:2147483500;background:white;border:1px solid #dce3f4;border-radius:16px;padding:16px;color:#243b72;font:13px/1.5 system-ui';const note=document.createElement('p');note.textContent='e-Okul değerlendirme formu şu anda “Veri bulunamadı” mesajı veriyor. Formlar açıldığında mevcut değerleri alma, düzenleme ve aktarma seçenekleri burada hazırlanacak.';panel.append(note);document.body.append(panel);})();
+(() => {
+  'use strict';
+  if (window !== window.top || !/\/IOK10018\.aspx$/i.test(location.pathname)) return;
+  if (document.querySelector('#oa-sync-ready')) return;
+
+  const FILTER_RE = /sınıf|sinif|şube|sube|dönem|donem|ders|alan|öğrenci|ogrenci|kurum|yıl|yil/i;
+
+  function findSelects() {
+    return [...document.querySelectorAll('select')].filter(s => {
+      if (s.closest('#oa-sync-ready,#oa-main-menu')) return false;
+      if (s.disabled || !s.getClientRects().length || s.options.length < 2) return false;
+      const meta = `${s.name || ''} ${s.id || ''} ${s.getAttribute('aria-label') || ''}`;
+      return !FILTER_RE.test(meta);
+    });
+  }
+
+  const panel = document.createElement('section');
+  panel.id = 'oa-sync-ready';
+  panel.dataset.helper = 'social-emotional';
+  panel.style.cssText = 'position:fixed;right:14px;bottom:14px;width:390px;max-width:95vw;max-height:75vh;overflow:auto;z-index:2147483500;background:#fff;border:1px solid #dce3f4;border-radius:16px;padding:16px;color:#243b72;font:13px/1.5 system-ui;box-shadow:0 8px 30px #20335722';
+
+  const title = document.createElement('h3');
+  title.textContent = 'e-Okul+ · Sosyal Duygusal Öğrenme';
+  title.style.cssText = 'margin:0 0 8px;color:#3048a5;font-size:14px';
+
+  const info = document.createElement('p');
+  info.style.cssText = 'margin:0 0 10px;font-size:12px;color:#475569';
+
+  const select = document.createElement('select');
+  select.style.cssText = 'width:100%;padding:8px;border:1px solid #d7e0f4;border-radius:8px;margin-bottom:8px';
+
+  const onlyEmptyLabel = document.createElement('label');
+  onlyEmptyLabel.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px';
+  const onlyEmpty = document.createElement('input');
+  onlyEmpty.type = 'checkbox';
+  onlyEmpty.checked = true;
+  onlyEmptyLabel.append(onlyEmpty, document.createTextNode('Yalnız boş bırakılan göstergeleri doldur'));
+
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.textContent = 'Alanları Tara';
+  refreshBtn.style.cssText = 'padding:8px 12px;border:1px solid #dce3f4;border-radius:8px;background:#eef2ff;color:#243b72;cursor:pointer;font-weight:600';
+
+  const applyBtn = document.createElement('button');
+  applyBtn.type = 'button';
+  applyBtn.textContent = 'Seçimi Uygula';
+  applyBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-weight:600';
+
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  status.style.cssText = 'margin:10px 0 0;font-size:12px;color:#0f766e';
+
+  const kvkk = document.createElement('small');
+  kvkk.textContent = 'KVKK: Tüm işlemler yalnızca tarayıcınızda yapılır; veriler dışarı gönderilmez. Kaydetmek için e-Okul’un kendi Kaydet düğmesini kullanın.';
+  kvkk.style.cssText = 'display:block;margin-top:8px;font-size:11px;color:#64748b';
+
+  function scan() {
+    const selects = findSelects();
+    select.innerHTML = '';
+    const seen = new Map();
+    for (const s of selects) {
+      for (const opt of s.options) {
+        const val = String(opt.value || '').trim();
+        const label = String(opt.textContent || '').trim();
+        if ((val || label) && !seen.has(val)) seen.set(val, label || val);
+      }
+    }
+    if (!selects.length || !seen.size) {
+      info.textContent = 'Bu ekranda henüz doldurulabilir gösterge kutusu bulunamadı. Öğrenci formunu açıp “Alanları Tara”ya basın.';
+      applyBtn.disabled = true;
+      return;
+    }
+    info.textContent = `${selects.length} gösterge alanı bulundu. Toplu uygulamak istediğiniz değeri seçin:`;
+    for (const [val, label] of seen.entries()) {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = label;
+      select.append(o);
+    }
+    applyBtn.disabled = false;
+  }
+
+  refreshBtn.onclick = scan;
+  applyBtn.onclick = () => {
+    const selects = findSelects();
+    const target = select.value;
+    const candidates = onlyEmpty.checked
+      ? selects.filter(s => !String(s.value || '').trim() || String(s.value) === '0' || /^seç/i.test(s.options[s.selectedIndex]?.textContent || ''))
+      : selects;
+    if (!candidates.length) {
+      status.textContent = 'Uygulanacak uygun gösterge bulunamadı.';
+      return;
+    }
+    const label = select.options[select.selectedIndex]?.textContent || target;
+    if (!confirm(`${candidates.length} göstergeye “${label}” uygulanacak. Kaydetme yapılmaz; onaylıyor musunuz?`)) return;
+    let changed = 0;
+    for (const s of candidates) {
+      if ([...s.options].some(o => o.value === target)) {
+        s.value = target;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        changed++;
+      }
+    }
+    status.textContent = `${changed} gösterge güncellendi. Kontrol edip e-Okul’un Kaydet düğmesine basabilirsiniz.`;
+  };
+
+  row.append(refreshBtn, applyBtn);
+  panel.append(title, info, select, onlyEmptyLabel, row, status, kvkk);
+  document.body.append(panel);
+  scan();
+})();

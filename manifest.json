@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "e-Okul+",
-  "version": "2.12.6",
-  "description": "e-Okul üzerinde not, tarih, kitaplık, fotoğraf ve sınıf listesi işlemlerini hızlandıran akıllı eklenti.",
+  "version": "2.13.0",
+  "description": "e-Okul üzerinde not, tarih, kitaplık, fotoğraf ve sınıf listesi işlemlerini yerel ve KVKK uyumlu hızlandıran eklenti.",
   "permissions": [
     "storage",
     "webNavigation",
@@ -48,6 +48,7 @@
         "src/grades/activity.js",
         "src/grades/sync-core.js",
         "src/grades/sync.js",
+        "src/grades/development.js",
         "src/books/reading-pull.js",
         "src/grades/date-batch.js",
         "src/books/library-delete.js",
@@ -69,33 +70,11 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
-    },
-    {
-      "matches": [
-        "http://localhost/*",
-        "http://127.0.0.1/*",
-        "https://ogretmen-asistani-ochre.vercel.app/*"
-      ],
-      "js": [
-        "src/core/runtime-compat.js",
-        "src/core/app-bridge.js"
-      ],
-      "run_at": "document_idle"
     }
   ],
   "host_permissions": [
-    "https://e-okul.meb.gov.tr/*",
-    "http://localhost/*",
-    "http://127.0.0.1/*",
-    "https://ogretmen-asistani-ochre.vercel.app/*"
+    "https://e-okul.meb.gov.tr/*"
   ],
-  "externally_connectable": {
-    "matches": [
-      "http://localhost/*",
-      "http://127.0.0.1/*",
-      "https://ogretmen-asistani-ochre.vercel.app/*"
-    ]
-  },
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
