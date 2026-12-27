@@ -1,8 +1,13 @@
-<h1 align="center">Öğretmen Asistanı e-Okul Yardımcısı</h1>
+<p align="center">
+  <img src="icons/icon128.png" width="96" height="96" alt="e-Okul+ Logo" />
+</p>
+
+<h1 align="center">e-Okul+</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Version-2.12.6-2563EB" alt="Version 2.12.6" />
-  <img src="https://img.shields.io/badge/Microsoft%20Edge-Extension-0078D7?logo=microsoftedge&logoColor=white" alt="Microsoft Edge" />
+  <img src="https://img.shields.io/badge/Manifest-V3-0EA5E9" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/Edge%20%2F%20Chrome-Extension-0078D7?logo=microsoftedge&logoColor=white" alt="Edge / Chrome" />
 </p>
 
 <p align="center">
@@ -12,20 +17,25 @@
 
 ---
 
-Separate development repository for the original e-Okul extension. Version: **2.12.6**.
-
-The Öğretmen Asistanı application no longer keeps this extension's source files or previous installation packages in its own repository.
+A **Manifest V3** browser extension that speeds up grade entry, exam/project dates, library management, reading logs, report remarks, photos, and class lists on e-Okul.
 
 ## Installation
 
-`ogretmen-asistani-e-okul-yardimcisi-2.12.6.zip` is the complete source package, including vendor libraries and icons. Extract the package and load the extracted folder from the Edge extensions page. After updating the files in an existing installation, reload the extension, the application page, and the e-Okul page.
+Download or clone this repository, enable **Developer Mode** on the Edge/Chrome extensions page, and load the repository root folder using **Load unpacked**.
 
-## Importing the Student List
+## Directory Structure
 
-In the application, select **Update from e-Okul** (*e-Okul’dan güncelle*) in the relevant fifth-grade student list. In the single open e-Okul tab, select the class section and Turkish language course, open the student list, and import it into the application as a preview. New student records require separate approval. This operation does not save grades in e-Okul.
-
-The academic year and class section must match. Navigation stops if there are unsaved grade changes. If a login or security code is required, the user completes that step.
-
-The persistent absentee group is not derived from a range of student numbers; it is managed using the students selected by the teacher in the application.
-
-Existing grade, date, library, reading, remarks, and photo tools have been retained. Third-party licenses are located in the vendor folder.
+- `src/core/` — Shared runtime, menu data, and bridge scripts
+- `src/background/` — Service worker background scripts
+- `src/popup/` — Browser action popup UI
+- `src/panel/` — In-page e-Okul panel shell and menu
+- `src/books/` — Library and reading log tools
+- `src/students/` — Student and class list tools
+- `src/grades/` — Grades, participation, behavior, and exam/project dates
+- `src/remarks/` — Report card remark tools
+- `src/social/` — Social events and social-emotional skills
+- `src/photo/` — ID photo preparation and upload tools
+- `tests/` — Unit tests (`node --test tests/sync-background.test.cjs`)
+- `docs/` — Setup and photo usage guides
+- `icons/` — Extension icons (`16`, `32`, `48`, `128` px)
+- `vendor/` — Third-party libraries and license files

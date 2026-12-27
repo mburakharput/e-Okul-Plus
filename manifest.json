@@ -1,19 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Öğretmen Asistanı e-Okul Yardımcısı",
+  "name": "e-Okul+",
   "version": "2.12.6",
-  "description": "Not, sınav/proje tarihleri, kitaplık, okuma ve karne görüşleri için ortak yardımcı.",
+  "description": "e-Okul üzerinde not, tarih, kitaplık, fotoğraf ve sınıf listesi işlemlerini hızlandıran akıllı eklenti.",
   "permissions": [
     "storage",
     "webNavigation",
     "scripting"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background/background.js"
   },
   "action": {
-    "default_title": "Öğretmen Asistanı e-Okul Yardımcısı",
-    "default_popup": "popup.html",
+    "default_title": "e-Okul+",
+    "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -27,45 +27,45 @@
         "https://e-okul.meb.gov.tr/*"
       ],
       "js": [
-        "runtime-compat.js",
-        "history.js",
-        "books.js",
-        "core.js",
+        "src/core/runtime-compat.js",
+        "src/core/history.js",
+        "src/books/books.js",
+        "src/core/core.js",
         "vendor/fflate.min.js",
         "vendor/xlsx.full.min.js",
         "vendor/pdf.worker.min.js",
         "vendor/pdf.min.js",
-        "book-import.js",
-        "menu-data.js",
-        "content.js",
-        "students.js",
-        "student-inspect.js",
-        "remarks-core.js",
-        "remarks-grades.js",
-        "remarks-grades-reader.js",
-        "remarks.js",
-        "activity-core.js",
-        "activity.js",
-        "sync-core.js",
-        "sync.js",
-        "reading-pull.js",
-        "date-batch.js",
-        "library-delete.js",
-        "guidance-class.js",
-        "behavior.js",
-        "social-emotional.js",
-        "social-events-core.js",
-        "social-events.js",
-        "class-list-export.js",
-        "class-list.js",
-        "panel-shell.js",
-        "photo-core.js",
-        "photo-jpeg.js",
-        "photo-export.js",
-        "photo-prepare.js",
-        "photo-upload.js",
-        "photo-preview.js",
-        "panel-menu.js"
+        "src/books/book-import.js",
+        "src/core/menu-data.js",
+        "src/core/content.js",
+        "src/students/students.js",
+        "src/students/student-inspect.js",
+        "src/remarks/remarks-core.js",
+        "src/remarks/remarks-grades.js",
+        "src/remarks/remarks-grades-reader.js",
+        "src/remarks/remarks.js",
+        "src/grades/activity-core.js",
+        "src/grades/activity.js",
+        "src/grades/sync-core.js",
+        "src/grades/sync.js",
+        "src/books/reading-pull.js",
+        "src/grades/date-batch.js",
+        "src/books/library-delete.js",
+        "src/students/guidance-class.js",
+        "src/grades/behavior.js",
+        "src/social/social-emotional.js",
+        "src/social/social-events-core.js",
+        "src/social/social-events.js",
+        "src/students/class-list-export.js",
+        "src/students/class-list.js",
+        "src/panel/panel-shell.js",
+        "src/photo/photo-core.js",
+        "src/photo/photo-jpeg.js",
+        "src/photo/photo-export.js",
+        "src/photo/photo-prepare.js",
+        "src/photo/photo-upload.js",
+        "src/photo/photo-preview.js",
+        "src/panel/panel-menu.js"
       ],
       "run_at": "document_idle",
       "all_frames": true
@@ -77,8 +77,8 @@
         "https://ogretmen-asistani-ochre.vercel.app/*"
       ],
       "js": [
-        "runtime-compat.js",
-        "app-bridge.js"
+        "src/core/runtime-compat.js",
+        "src/core/app-bridge.js"
       ],
       "run_at": "document_idle"
     }
@@ -111,10 +111,10 @@
         "https://e-okul.meb.gov.tr/*"
       ],
       "resources": [
-        "photo-processor.html",
-        "photo-processor.mjs",
+        "src/photo/photo-processor.html",
+        "src/photo/photo-processor.mjs",
         "vendor/vision/*",
-        "photo-mask.mjs"
+        "src/photo/photo-mask.mjs"
       ]
     }
   ]

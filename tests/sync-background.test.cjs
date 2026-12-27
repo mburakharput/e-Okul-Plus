@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(require('node:path').join(__dirname,'sync-background.js'),'utf8');
+const source=fs.readFileSync(require('node:path').join(__dirname,'..','src','background','sync-background.js'),'utf8');
 const sender={url:'http://localhost:3000/siniflarim/5-a/ogrenciler/liste',origin:'http://localhost:3000'};
 function run(api){const c=vm.createContext({URL,ALLOWED_ORIGINS:new Set([sender.origin]),EOKUL:'https://e-okul.meb.gov.tr/',OAWebExt:api,setTimeout:fn=>fn()});vm.runInContext(source,c);return c.syncExternal;}
 test('student page cannot request another class or prepare grades',async()=>{const f=run({});await assert.rejects(f({action:'prepare',classId:'5-a'},sender),/yalnızca/);await assert.rejects(f({action:'roster',classId:'5-b',year:'2026–2027'},sender),/aynı şubenin/);await assert.rejects(f({action:'check',classId:'5-a'},{url:'https://evil.test/siniflarim/5-a/ogrenciler/liste'}),/doğrulanamadı/);});

@@ -1,8 +1,13 @@
-<h1 align="center">Öğretmen Asistanı e-Okul Yardımcısı</h1>
+<p align="center">
+  <img src="icons/icon128.png" width="96" height="96" alt="e-Okul+ Logo" />
+</p>
+
+<h1 align="center">e-Okul+</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Version-2.12.6-2563EB" alt="Version 2.12.6" />
-  <img src="https://img.shields.io/badge/Microsoft%20Edge-Extension-0078D7?logo=microsoftedge&logoColor=white" alt="Microsoft Edge" />
+  <img src="https://img.shields.io/badge/Manifest-V3-0EA5E9" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/Edge%20%2F%20Chrome-Extension-0078D7?logo=microsoftedge&logoColor=white" alt="Edge / Chrome" />
 </p>
 
 <p align="center">
@@ -12,20 +17,25 @@
 
 ---
 
-Özgün e-Okul eklentisinin ayrı çalışma deposu. Sürüm: **2.12.6**.
-
-Öğretmen Asistanı uygulaması bu eklentinin kaynaklarını ve eski kurulum paketlerini artık kendi deposunda tutmaz.
+e-Okul üzerinde not, sınav/proje tarihleri, kitaplık, okuma, karne görüşleri, fotoğraf ve sınıf listesi işlemlerini hızlandıran **Manifest V3** tarayıcı eklentisi.
 
 ## Kurulum
 
-`ogretmen-asistani-e-okul-yardimcisi-2.12.6.zip` tam kaynak paketidir; vendor kitaplıkları ve simgeler dahildir. Paketi açıp Edge uzantıları bölümünden açılan klasörü yükleyin. Mevcut kurulumda dosyaları güncelledikten sonra uzantıyı, uygulama sayfasını ve e-Okul sayfasını yeniden yükleyin.
+Bu depoyu indirin (veya `git clone` ile alın), Edge/Chrome uzantılar sayfasında **Geliştirici Modu**nu açıp **Paketlenmemiş öğe yükle** seçeneğiyle depo kök klasörünü seçin.
 
-## Öğrenci listesini alma
+## Klasör Yapısı
 
-Uygulamada ilgili 5. sınıf öğrenci listesinde **e-Okul’dan güncelle** seçilir. Tek açık e-Okul sekmesinde şube ve Türkçe dersi seçilir, öğrenci listesi açılır ve uygulamaya önizleme olarak alınır. Yeni öğrenci kayıtları ayrıca onaylanır. Bu işlem e-Okul notlarını kaydetmez.
-
-Öğretim yılı ve şube eşleşmesi zorunludur. Kaydedilmemiş not değişiklikleri varsa gezinme durur. Oturum veya güvenlik kodu gerekiyorsa kullanıcı tamamlar.
-
-Sürekli devamsız grubu öğrenci numarası aralığından türetilmez; uygulamada öğretmenin seçtiği öğrencilerle yönetilir.
-
-Mevcut not, tarih, kitaplık, okuma, görüş ve fotoğraf araçları korunmuştur. Üçüncü taraf lisansları vendor klasöründe bulunur.
+- `src/core/` — Ortak altyapı, menü verisi ve köprü betikleri
+- `src/background/` — Arka plan service worker betikleri
+- `src/popup/` — Eklenti açılır penceresi
+- `src/panel/` — e-Okul içi yan panel ve menü
+- `src/books/` — Kitaplık ve okuma araçları
+- `src/students/` — Öğrenci ve sınıf listesi araçları
+- `src/grades/` — Not, etkinlik, davranış ve sınav/proje tarihleri
+- `src/remarks/` — Karne görüşü araçları
+- `src/social/` — Sosyal etkinlikler ve sosyal-duygusal beceriler
+- `src/photo/` — Vesikalık fotoğraf hazırlama ve yükleme araçları
+- `tests/` — Birim testleri (`node --test tests/sync-background.test.cjs`)
+- `docs/` — Kurulum ve fotoğraf kullanım kılavuzları
+- `icons/` — Eklenti simgeleri (`16`, `32`, `48`, `128` px)
+- `vendor/` — Üçüncü taraf kütüphaneler ve lisans dosyaları

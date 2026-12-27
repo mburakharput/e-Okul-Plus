@@ -1,4 +1,4 @@
-importScripts('runtime-compat.js');
+importScripts('../core/runtime-compat.js');
 // Each tab/frame has its own journal. Reloads preserve it; tabs cannot drive each other.
 OAWebExt.runtime.onMessage.addListener((message, sender, reply) => {
   if (!sender.tab || !/^https:\/\/e-okul\.meb\.gov\.tr\//.test(sender.url || "")) return;
@@ -136,10 +136,10 @@ async function readingExternal(message,sender){
  if(result?.bridge!==protocol||!result.ok)throw Error(result?.error||'Öğrenci listesi teslim edilemedi.');return result;
 }
 
-importScripts('activity-core.js', 'activity-background.js');
+importScripts('../grades/activity-core.js', 'activity-background.js');
 
 
-importScripts('sync-core.js', 'sync-background.js');
+importScripts('../grades/sync-core.js', 'sync-background.js');
 
 
 
