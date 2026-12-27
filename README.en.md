@@ -5,7 +5,7 @@
 <h1 align="center">e-Okul+</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.12.6-2563EB" alt="Version 2.12.6" />
+  <img src="https://img.shields.io/badge/Version-3.1.0-2563EB" alt="Version 3.1.0" />
   <img src="https://img.shields.io/badge/Manifest-V3-0EA5E9" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Edge%20%2F%20Chrome-Extension-0078D7?logo=microsoftedge&logoColor=white" alt="Edge / Chrome" />
 </p>

@@ -2,7 +2,7 @@ importScripts('../core/runtime-compat.js');
 // Each tab/frame has its own journal. Reloads preserve it; tabs cannot drive each other.
 OAWebExt.runtime.onMessage.addListener((message, sender, reply) => {
   if (!sender.tab || !/^https:\/\/e-okul\.meb\.gov\.tr\//.test(sender.url || "")) return;
-  const key = `journal:${sender.tab.id}:${sender.frameId}${['students','remarks','remarks-club','sync-read','sync-dates','grade-check','library-delete'].includes(message.scope) ? ':' + message.scope : ''}`;
+  const key = `journal:${sender.tab.id}:${sender.frameId}${['students','remarks','remarks-club','sync-read','sync-dates','grade-check','grade-export','library-delete'].includes(message.scope) ? ':' + message.scope : ''}`;
   if (message.kind === "read") {
     OAWebExt.storage.local.get(key).then(data => reply({state: data[key] || null})).catch(e => reply({error: e.message}));
   } else if (message.kind === "write") {
@@ -125,7 +125,7 @@ async function readingExternal(message,sender){
 importScripts('../grades/activity-core.js', 'activity-background.js');
 
 
-importScripts('../grades/sync-core.js', 'sync-background.js');
+importScripts('../grades/sync-core.js', 'sync-background.js', 'grade-export-background.js');
 
 
 
