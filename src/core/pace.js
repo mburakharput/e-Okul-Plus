@@ -165,6 +165,33 @@
     return false;
   }
 
+  function focusRow(el) {
+    if (!isEnabled() || !el || typeof el.scrollIntoView !== 'function') return;
+    try {
+      el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    } catch {}
+  }
+
+  function fieldPause(signal) {
+    if (!isEnabled()) return Promise.resolve(true);
+    return wait(randomGap(200, 700), signal);
+  }
+
+  function maybeRestPause(processedCount, signal) {
+    if (!isEnabled() || !Number.isInteger(processedCount) || processedCount < 1) {
+      return Promise.resolve(true);
+    }
+    const checkpoint = randomGap(10, 15);
+    if (processedCount % checkpoint !== 0) return Promise.resolve(true);
+    return wait(randomGap(10000, 25000), signal);
+  }
+
+  function isSessionBlocked(doc = root.document) {
+    if (!doc) return false;
+    const text = String(doc.body?.innerText || '').toLocaleLowerCase('tr-TR');
+    return /güvenlik kodu|oturumunuz sonland|lütfen yeniden giriş|kullanıcı adı.*şifre/.test(text);
+  }
+
   const api = {
     STORAGE_KEY,
     durations,
@@ -179,6 +206,10 @@
     mark,
     request,
     stepDelay,
+    focusRow,
+    fieldPause,
+    maybeRestPause,
+    isSessionBlocked,
     claimNavigation,
     waitNavigation,
     recordNavigation

@@ -84,7 +84,7 @@
   }
 
   refreshBtn.onclick = scan;
-  applyBtn.onclick = () => {
+  applyBtn.onclick = async () => {
     const selects = findSelects();
     const target = select.value;
     const candidates = onlyEmpty.checked
@@ -98,10 +98,17 @@
     if (!confirm(`${candidates.length} göstergeye “${label}” uygulanacak. Kaydetme yapılmaz; onaylıyor musunuz?`)) return;
     let changed = 0;
     for (const s of candidates) {
+      if (globalThis.OAPace?.isSessionBlocked?.(document)) {
+        status.textContent = `Oturum/güvenlik kodu algılandı; ${changed}. göstergede güvenli olarak durduruldu.`;
+        return;
+      }
       if ([...s.options].some(o => o.value === target)) {
+        globalThis.OAPace?.focusRow?.(s);
         s.value = target;
         s.dispatchEvent(new Event('change', { bubbles: true }));
         changed++;
+        await globalThis.OAPace?.fieldPause?.();
+        await globalThis.OAPace?.maybeRestPause?.(changed);
       }
     }
     status.textContent = `${changed} gösterge güncellendi. Kontrol edip e-Okul’un Kaydet düğmesine basabilirsiniz.`;

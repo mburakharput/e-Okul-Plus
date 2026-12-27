@@ -16,3 +16,11 @@ test('interval calculates per-step spacing with 1s floor', () => {
   assert.equal(pace.interval(5, 11), 30000);
   assert.throws(() => pace.interval(99, 5));
 });
+
+test('optional UX helpers are no-ops when disabled and detect session stops safely', async () => {
+  assert.equal(await pace.fieldPause(), true);
+  assert.equal(await pace.maybeRestPause(10), true);
+  assert.equal(pace.isSessionBlocked({body: {innerText: 'Öğrenci Listesi'}}), false);
+  assert.equal(pace.isSessionBlocked({body: {innerText: 'Lütfen güvenlik kodunu giriniz.'}}), true);
+  assert.equal(pace.isSessionBlocked({body: {innerText: 'Oturumunuz sonlandırılmıştır.'}}), true);
+});
