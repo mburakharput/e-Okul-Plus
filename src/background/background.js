@@ -16,22 +16,11 @@ OAWebExt.tabs.onRemoved.addListener(async tabId => {
   if (keys.length) await OAWebExt.storage.local.remove(keys);
 });
 
-// The external bridge only prepares a queue; it never starts the save engine.
-const BRIDGE = 'ogretmen-asistani:eokul:v1';
+// Harici uygulama köprüsü KVKK ve güvenlik gereği tamamen kapatılmıştır.
 const EOKUL = 'https://e-okul.meb.gov.tr/';
-const ALLOWED_ORIGINS = new Set(['http://localhost:3000', 'http://127.0.0.1:3000', 'https://ogretmen-asistani-ochre.vercel.app']);
-function sourceClass(sender) {
-  if (sender.id) throw Error('Başka eklentilerden köprü isteği kabul edilmez.');
-  const url = new URL(sender.url || '');
-  if (!ALLOWED_ORIGINS.has(url.origin) || (sender.origin && sender.origin !== url.origin))
-    throw Error('Yalnızca localhost:3000 Öğretmen Asistanı sayfasına izin verilir.');
-  if (/^\/e-okul\/?$/.test(url.pathname)) return {id: '5-d', key: '5/D'}; // Personal guidance center: fixed to the user-confirmed class.
-  const match = url.pathname.match(/^\/siniflarim\/([^/]+)\/kitaplar\/eokul\/?$/);
-  if (!match) throw Error('İstek sınıfın e-Okul aktarım sayfasından gelmeli.');
-  const id = decodeURIComponent(match[1]);
-  if (!/^(?:[1-9]|1[0-2])[-/][A-ZÇĞİÖŞÜ]$/iu.test(id))
-    throw Error('Kaynak sınıf kimliği 5-b gibi sınıf/şube içermeli. Eşleştirme belirlenemedi.');
-  return {id, key: id.normalize('NFKC').toLocaleUpperCase('tr-TR').replace('-', '/')};
+const BRIDGE = 'eokul-plus:local';
+function sourceClass() {
+  throw Error('Harici uygulama bağlantısı devre dışı bırakılmıştır. Lütfen yerelden dosya seçin.');
 }
 async function bridgeFrames() {
   const tabs = await OAWebExt.tabs.query({url: EOKUL + '*'});
@@ -104,10 +93,7 @@ async function externalBridge(message, sender) {
   if (result?.bridge !== BRIDGE || !result.ok) throw Error(result?.error || 'Paket teslimi doğrulanamadı.');
   return result;
 }
-OAWebExt.runtime.onMessageExternal?.addListener((message, sender, reply) => {
-  (message?.bridge === 'ogretmen-asistani:eokul-sync:v1' ? syncExternal : message?.bridge === 'ogretmen-asistani:eokul-activity:v1' ? activityExternal : message?.bridge === 'ogretmen-asistani:eokul-reading:v1' ? readingExternal : externalBridge)(message, sender).then(reply).catch(error => reply({ok: false, bridge: BRIDGE, error: error.message}));
-  return true;
-});
+// Harici mesaj dinleyicisi (onMessageExternal) kaldırıldı: yalnızca e-Okul içinde yerel dosya seçimi kullanılır.
 async function readingExternal(message,sender){
  const source=sourceClass(sender), protocol='ogretmen-asistani:eokul-reading:v1';
  if(!['check','prepare'].includes(message.action))throw Error('Geçersiz öğrenci köprüsü isteği.');

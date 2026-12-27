@@ -212,7 +212,7 @@
         packet.version !== 1 || typeof packet.class_id !== 'string' ||
         !/^(?:[1-9]|1[0-2])[-/][A-ZÇĞİÖŞÜ]$/iu.test(packet.class_id) ||
         JSON.stringify(packet).length > 2000000)
-      throw Error('Geçersiz Öğretmen Asistanı sınıf kitaplığı paketi.');
+      throw Error('Geçersiz sınıf kitaplığı JSON dosyası.');
     return C.validate(packet.books.map(b => ({...b,
       tahmini: typeof b.sayfa_sayisi_tahmini === 'boolean' ? b.sayfa_sayisi_tahmini : Boolean(b.tahmini)})));
   }
