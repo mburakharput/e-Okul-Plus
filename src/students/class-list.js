@@ -342,6 +342,20 @@ globalThis.OAOpenClassList = function () {
         </header>
 
         <main style="padding:16px">
+          <button
+            id="oa-class-list-back"
+            type="button"
+            style="
+              margin:0 0 12px;
+              padding:7px 12px;
+              border:1px solid #dce3f4;
+              border-radius:9px;
+              background:#fff;
+              color:#3048a5;
+              font:600 12px system-ui;
+              cursor:pointer;
+            "
+          >← Ana menü</button>
           <p style="margin-top:0">
             Erişebildiğiniz sınıfların öğrenci listelerini
             e-Okul'dan hazırlayın.
@@ -439,13 +453,29 @@ globalThis.OAOpenClassList = function () {
       document.body.append(panel);
       globalThis.OADecoratePanel?.(panel);
 
+      const hideMainMenu = () => {
+        const main = document.querySelector('#oa-main-menu');
+        if (main) main.hidden = true;
+      };
+      const showMainMenu = () => {
+        const main = document.querySelector('#oa-main-menu');
+        if (main) main.hidden = false;
+      };
+      panel.querySelector("#oa-class-list-back").onclick = () => {
+        controller?.abort();
+        panel.hidden = true;
+        showMainMenu();
+      };
       panel.querySelector("#oa-class-list-close").onclick = () => {
         controller?.abort();
         panel.hidden = true;
+        showMainMenu();
       };
       for(const kind of ['excel','word','pdf'])panel.querySelector('#oa-class-list-'+kind).onclick=()=>void exportSelected(kind);
     }
 
+    const mainMenu = document.querySelector('#oa-main-menu');
+    if (mainMenu) mainMenu.hidden = true;
     panel.hidden = false;
 loadClasses();
   };
