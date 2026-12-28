@@ -5,18 +5,45 @@ let available = [], busy = false, controller = null;
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
 const normalize = s => clean(s).toLocaleLowerCase('tr-TR');
 const escapeHTML = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function findClassSelect(doc) {
+  return doc?.querySelector('#ddlSinifSube, #ddlSinifiSubesi, select[id*="SinifSube"], select[id*="SinifiSubesi"], select[name*="SinifSube"], select[name*="SinifiSubesi"]') || null;
+}
+function findForm(doc) {
+  return doc?.querySelector('#Form1, #form1, form') || null;
+}
+function getClassOptions(doc) {
+  const select = findClassSelect(doc);
+  if (!select) return [];
+  const parsed = [...select.options]
+    .filter(option => option.value && option.value !== '-1' && option.value !== '0')
+    .map(option => {
+      const raw = clean(option.textContent);
+      const match = raw.match(/(\d+)\.\s*Sınıf\s*\/\s*([A-ZÇĞİÖŞÜ])/i) || raw.match(/^(\d+)\s*[\/-]\s*([A-ZÇĞİÖŞÜ])$/i);
+      if (!match) return null;
+      return { id: option.value, grade: match[1], branch: match[2].toUpperCase(), name: `${match[1]}/${match[2].toUpperCase()}` };
+    })
+    .filter(Boolean);
+  const middle = parsed.filter(c => /^[5-8]$/.test(c.grade));
+  return middle.length ? middle : parsed;
+}
 async function readPage(options = {}) {
   const r = await fetch(endpoint, {credentials:'include', signal:controller?.signal, ...options});
   if (!r.ok || new URL(r.url).pathname.toLowerCase() !== endpoint.toLowerCase()) throw Error('e-Okul oturumu veya erişim doğrulanamadı. e-Okul’a yeniden giriş yapın.');
   const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
-  if (!doc.querySelector('#ddlSinifSube') || !doc.querySelector('#Form1')) throw Error('Sınıf ekranına erişilemiyor. Yetkili e-Okul oturumunu kontrol edin.');
+  if (!findClassSelect(doc) || !findForm(doc)) {
+    if (!options.method && location.pathname.toLowerCase() === endpoint.toLowerCase() && findClassSelect(document) && findForm(document)) {
+      return document;
+    }
+    const found = [...doc.querySelectorAll('select')].map(s => s.id || s.name).filter(Boolean).slice(0, 6).join(', ');
+    throw Error(`Sınıf ekranına erişilemiyor. Yetkili e-Okul oturumunu kontrol edin.${found ? ` (Bulunan alanlar: ${found})` : ''}`);
+  }
   return doc;
 }
 function parseStudents(doc, cls, includeTC) {
-  const selected=doc.querySelector('#ddlSinifSube');
-  if(selected.value!==cls.id) throw Error('Dönen sınıf seçimi beklenen sınıfla eşleşmiyor.');
-  const table=doc.querySelector('table#dgOgrenciler, table[id$="_dgOgrenciler"]');
-  if(!table) throw Error('Öğrenci tablosu gelmedi. Listeleme formu veya oturum değişmiş olabilir.');
+  const selected = findClassSelect(doc);
+  if (!selected || selected.value !== cls.id) throw Error('Dönen sınıf seçimi beklenen sınıfla eşleşmiyor.');
+  const table = doc.querySelector('table#dgOgrenciler, table[id$="_dgOgrenciler"], table[id*="Ogrenci"]');
+  if (!table) throw Error('Öğrenci tablosu gelmedi. Listeleme formu veya oturum değişmiş olabilir.');
   const header=[...table.rows].find(r=>[...r.cells].some(c=>/öğrenci.*(?:adı|ad soyad)/.test(normalize(c.textContent))));
   if(!header) throw Error('Öğrenci tablosunun sütunları doğrulanamadı.');
   const titles=[...header.cells].map(c=>normalize(c.textContent));
@@ -37,18 +64,19 @@ function parseStudents(doc, cls, includeTC) {
   return students;
 }
 async function fetchClass(cls, includeTC) {
-  const doc=await readPage(),form=doc.querySelector('#Form1');
-  if(![...doc.querySelectorAll('#ddlSinifSube option')].some(o=>o.value===cls.id))throw Error('Sınıfa erişim değişti. Paneli yeniden açın.');
-  const data=new URLSearchParams();
+  const doc = await readPage(), form = findForm(doc), classSelect = findClassSelect(doc);
+  if (!classSelect || ![...classSelect.options].some(o => o.value === cls.id)) throw Error('Sınıfa erişim değişti. Paneli yeniden açın.');
+  const data = new URLSearchParams();
   // Preserve the fresh ASP.NET state, excluding student data and save actions.
-  for(const input of form.querySelectorAll('input[type=hidden]')){
-    if(/^__/.test(input.name) || input.name==='hdnDonem')data.append(input.name,input.value);
+  for (const input of form.querySelectorAll('input[type=hidden]')) {
+    if (/^__/.test(input.name) || input.name === 'hdnDonem') data.append(input.name, input.value);
   }
-  data.set('__EVENTTARGET','');data.set('__EVENTARGUMENT','');
-  data.set('RaporEkranKodu','IOK11012');data.set('SecilmisKurum','');
-  data.set('ddlSinifSube',cls.id);data.set('ddlKulupler',doc.querySelector('#ddlKulupler')?.value || '-2');
-  data.set('hdnListe','1');data.set('btnListele','Öğrenci Listesi');
-  const result=await readPage({method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},referrer:new URL('/IlkOgretim/OKL/IOK00011.aspx',location.origin).href,body:data.toString()});
+  data.set('__EVENTTARGET', ''); data.set('__EVENTARGUMENT', '');
+  data.set('RaporEkranKodu', 'IOK11012'); data.set('SecilmisKurum', '');
+  data.set(classSelect.name || classSelect.id || 'ddlSinifSube', cls.id);
+  data.set('ddlKulupler', doc.querySelector('#ddlKulupler')?.value || '-2');
+  data.set('hdnListe', '1'); data.set('btnListele', 'Öğrenci Listesi');
+  const result = await readPage({method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},referrer:new URL('/IlkOgretim/OKL/IOK00011.aspx',location.origin).href,body:data.toString()});
   return {name:cls.name,students:parseStudents(result,cls,includeTC)};
 }
 function refreshExports(){const panel=document.getElementById('oa-class-list-panel');if(!panel)return;const selected=panel.querySelector('.oa-class-choice:checked');for(const kind of ['excel','word','pdf'])panel.querySelector('#oa-class-list-'+kind).disabled=busy||!selected;}
@@ -82,28 +110,9 @@ async function loadClasses() {
   if (status) status.textContent = "e-Okul'dan sınıflar okunuyor...";
 
   try {
-    const doc = await readPage();
-
-    const classes = [...doc.querySelectorAll("#ddlSinifSube option")]
-      .filter(option => option.value && option.value !== "-1")
-      .map(option => {
-        const raw = option.textContent.trim();
-
-        const match = raw.match(
-          /(\d+)\.\s*Sınıf\s*\/\s*([A-ZÇĞİÖŞÜ])/i
-        );
-
-        if (!match) return null;
-
-        return {
-          id: option.value,
-          grade: match[1],
-          branch: match[2].toUpperCase(),
-          name: `${match[1]}/${match[2].toUpperCase()}`
-        };
-      })
-      .filter(cls=>cls && /^[5-8]$/.test(cls.grade));
-    available=classes;
+    const doc = (location.pathname.toLowerCase() === endpoint.toLowerCase() && findClassSelect(document)) ? document : await readPage();
+    const classes = getClassOptions(doc);
+    available = classes;
 
     if (!classes.length) {
       throw new Error("Erişilebilir sınıf bulunamadı.");
