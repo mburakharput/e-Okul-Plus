@@ -29,10 +29,10 @@
  const host=document.createElement('div');host.id='eokul-students';host.style.cssText='position:fixed;right:14px;bottom:14px;width:370px;max-width:94vw;z-index:2147483647';
  const root=host.attachShadow({mode:'closed'});globalThis.OAPanelRoot=root;
  root.innerHTML=`<style>:host{all:initial}*{box-sizing:border-box}section{font:14px/1.5 system-ui;color:#173047;background:white;border:1px solid #b9ccd9;border-radius:12px;box-shadow:0 6px 30px #17304733}header{padding:12px;background:#173d56;color:white;border-radius:12px 12px 0 0;display:flex;justify-content:space-between}main{padding:12px;max-height:70vh;overflow:auto}button,select,textarea{font:inherit}button{cursor:pointer;padding:8px;border:1px solid #bacbd8;border-radius:6px;background:#eef4f8;color:#173047;margin:3px}button:disabled{opacity:.4}select,textarea{width:100%}textarea{height:95px}#people{max-height:130px;overflow:auto}label{display:block;margin:5px 0}#status{background:#edf5f6;padding:8px;white-space:pre-wrap}details{margin:10px 0}ol{max-height:100px;overflow:auto;padding-left:22px}</style><section><header>Öğrenci Okuma Yardımcısı <button id="fold">−</button></header><main><p>Seçili sınıfın öğrencilerine okudukları kitapları ekler.</p><details open><summary>Kitap seç → öğrencileri seç</summary><select id="book"></select><button id="everyone">Tüm öğrencileri seç</button><button id="none">Seçimi temizle</button><div id="people"></div><button id="prepare">Seçtiklerimi listeye al</button></details><details>
-  <summary>Yerel JSON dosyasından aktar</summary>
-  <p>Okuma kayıtlarını içeren yerel JSON dosyasını seçin.</p>
-  <input id="assistantFile" type="file" accept=".json">
-  <button id="assistantImport">JSON listesini hazırla</button>
+  <summary>Dosya aktar</summary>
+  <p>Okul No ve Kitap Adı içeren Word (.docx), PDF, Excel (.xlsx/.xls), CSV veya JSON dosyasını seçin.</p>
+  <input id="assistantFile" type="file" accept=".docx,.pdf,.xlsx,.xls,.csv,.tsv,.txt,.json">
+  <button id="assistantImport">Dosya aktar</button>
 </details><details><summary>Excel’den öğrenci–kitap listesi yapıştır</summary><p>İki sütunu kopyalayın: <b>Okul No</b> ve <b>Kitap Adı</b>. Her satıra bir kitap. Aynı öğrenci birden fazla satırda olabilir.</p><textarea id="mapping" placeholder="Okul No&#9;Kitap Adı"></textarea><button id="import">Listeyi hazırla</button></details><p id="status"></p><ol id="preview"></ol><label><input type="checkbox" id="confirm"> Sınıfı ve listedeki öğrenci–kitap eşleşmelerini kontrol ettim.</label><button id="one">Bir öğrenciyi dene</button><button id="all">Kalanları kaydet</button><button id="stop">Durdur</button><button id="report">İşlem raporu indir</button><p><small>Liste dışındaki işaretler korunur. Belirsiz kayıt yeniden gönderilmez. Çalışırken bu sayfada elle değişiklik yapmayın.</small></p></main></section>`;
  document.body.append(host);const ui=id=>root.getElementById(id);
  const hiddenStyle=document.createElement('style');hiddenStyle.textContent='[hidden]{display:none!important}';root.append(hiddenStyle);
@@ -246,44 +246,96 @@ excelPanel.open=true;
  ui('import').onclick=run(()=>{const rows=ui('mapping').value.trim().split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split('\t').map(v=>v.trim()));if(norm(rows[0]?.[0])==='okul no')rows.shift();if(rows.some(r=>r.length!==2))throw Error('Excel’den tam iki sütun kopyalayın: Okul No ve Kitap Adı.');return prepare(rows);});
  ui('assistantImport').onclick=run(async()=>{
   const file=ui('assistantFile').files[0];
-  if(!file)throw Error('Önce yerel JSON dosyasını seçin.');
-  if(file.size>5000000)throw Error('JSON dosyası çok büyük.');
-
-  const data=JSON.parse(await file.text());
-
-  if(
-    !data ||
-    data.source!=='ogretmen-asistani' ||
-    data.kind!=='student-reading' ||
-    !Array.isArray(data.records)
-  ){
-    throw Error('Bu dosya geçerli bir öğrenci okuma JSON dosyası değil.');
-  }
-
-  if(!data.records.length){
-    throw Error('JSON paketinde aktarılacak okuma kaydı yok.');
-  }
-
-  const rows=data.records.map(record=>{
-    const no=String(record.okul_no ?? '').trim();
-    const title=String(record.kitap_adi ?? '').trim();
-
-    if(!no || !title){
-      throw Error('JSON paketinde okul numarası veya kitap adı eksik bir kayıt var.');
-    }
-
-    return [no,title];
-  });
-
-  await prepare(rows);
-  state.proposal={
-    mode:'ogretmen-asistani',
-    classId:data.class_id || null,
-    createdAt:data.created_at || null
+  if(!file)throw Error('Önce Word, PDF, Excel, CSV veya JSON dosyasını seçin.');
+  if(!file.size||file.size>20*1024*1024)throw Error('Dosya en fazla 20 MB olabilir.');
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const isHeaderRow=r=>{const a=norm(String(r?.[0]??''));return !a||/okul|ogrenci|numara|sira|no$/.test(a)&&!/^\d+$/.test(a);};
+  const extractPairs=rawRows=>{
+   const out=[];
+   for(const r of rawRows){
+    const cells=(Array.isArray(r)?r:[]).map(v=>String(v??'').trim()).filter(Boolean);
+    if(cells.length<2)continue;
+    if(isHeaderRow(cells))continue;
+    const noIdx=cells.findIndex(c=>/^\d{1,12}$/.test(c));
+    if(noIdx<0)continue;
+    const no=cells[noIdx];
+    const title=cells.find((c,i)=>i!==noIdx&&c.length>1);
+    if(no&&title)out.push([no,title]);
+   }
+   return out;
   };
-  notice=`Okuma dosyası hazır: ${rows.length} öğrenci–kitap kaydı. Önizlemeyi kontrol edip onaylayın.`;
+  let rows=[];
+  if(ext==='json'){
+   const data=JSON.parse(await file.text());
+   if(!data||!Array.isArray(data.records))throw Error('Bu dosya geçerli bir okuma JSON dosyası değil.');
+   rows=data.records.map(rec=>[String(rec.okul_no??rec.no??'').trim(),String(rec.kitap_adi??rec.title??rec.book??'').trim()]).filter(([n,t])=>n&&t);
+  }else if(ext==='xlsx'||ext==='xls'){
+   if(typeof XLSX==='undefined')throw Error('Excel okuyucu yüklenemedi.');
+   const book=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});
+   for(const name of book.SheetNames){
+    const sheetRows=XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,defval:'',raw:false});
+    rows.push(...extractPairs(sheetRows));
+   }
+  }else if(ext==='docx'){
+   if(typeof fflate==='undefined')throw Error('Word okuyucu yüklenemedi.');
+   const entries=fflate.unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:e=>e.name==='word/document.xml'&&e.originalSize<=20*1024*1024});
+   const xml=entries['word/document.xml'];
+   if(!xml)throw Error('Word belgesi okunamadı.');
+   const doc=new DOMParser().parseFromString(fflate.strFromU8(xml),'application/xml');
+   if(doc.querySelector('parsererror'))throw Error('Word belgesi bozuk.');
+   const tables=[...doc.getElementsByTagNameNS('*','tbl')].filter(t=>!t.parentElement?.closest('tbl'));
+   if(tables.length){
+    for(const t of tables){
+     const tRows=[...t.getElementsByTagNameNS('*','tr')].map(tr=>[...tr.children].filter(c=>c.localName==='tc').map(c=>[...c.getElementsByTagNameNS('*','t')].map(n=>n.textContent).join('')));
+     rows.push(...extractPairs(tRows));
+    }
+   }else{
+    const paras=[...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(n=>n.textContent).join('').trim()).filter(Boolean);
+    for(const line of paras){const m=line.match(/^(\d{1,12})\s*[-–;,\t:]\s*(.+)$/);if(m)rows.push([m[1],m[2].trim()]);}
+   }
+  }else if(ext==='pdf'){
+   if(typeof pdfjsLib==='undefined')throw Error('PDF okuyucu yüklenemedi.');
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise;
+   try{
+    if(pdf.numPages>40)throw Error('PDF en fazla 40 sayfa olabilir.');
+    for(let p=1;p<=pdf.numPages;p++){
+     const content=await(await pdf.getPage(p)).getTextContent();
+     const lines=new Map();
+     for(const item of content.items){
+      if(!item.str?.trim())continue;
+      const y=Math.round(item.transform[5]/4)*4;
+      if(!lines.has(y))lines.set(y,[]);
+      lines.get(y).push(item);
+     }
+     const tableRows=[];
+     for(const [,items]of [...lines].sort((a,b)=>b[0]-a[0])){
+      const sorted=items.sort((a,b)=>a.transform[4]-b.transform[4]);
+      const cells=[];let end=-Infinity;
+      for(const item of sorted){
+       const x=item.transform[4];
+       if(cells.length&&x-end<10)cells[cells.length-1]+=' '+item.str;
+       else cells.push(item.str);
+       end=x+item.width;
+      }
+      tableRows.push(cells);
+     }
+     rows.push(...extractPairs(tableRows));
+    }
+   }finally{await pdf.destroy();}
+  }else if(ext==='csv'||ext==='tsv'||ext==='txt'){
+   const text=await file.text();
+   const lines=text.split(/\r?\n/).filter(l=>l.trim());
+   const splitLine=l=>l.includes('\t')?l.split('\t'):l.includes(';')?l.split(';'):l.split(',');
+   rows=extractPairs(lines.map(splitLine));
+  }else{
+   throw Error('Desteklenen dosya türleri: Word (.docx), PDF, Excel (.xlsx/.xls), CSV veya JSON.');
+  }
+  if(!rows.length)throw Error('Dosyada uygun “Okul No” ve “Kitap Adı” satırı bulunamadı.');
+  await prepare(rows);
+  state.proposal={mode:'file-import',fileName:file.name};
+  notice=`Dosya hazır: ${rows.length} öğrenci–kitap kaydı (${file.name}). Önizlemeyi kontrol edip onaylayın.`;
   await persist();
-});
+ });
  for(const [id,checked]of [['everyone',true],['none',false]])ui(id).onclick=run(async()=>{ui('people').querySelectorAll('input').forEach(c=>c.checked=checked);if(state.action==='clear'&&ui('clearScope').value==='selected')await prepareClear();});
  for(const [id,single]of [['one',true],['all',false]])ui(id).onclick=run(async()=>{if(bridgeImporting||busy||state.active)return;if(state.assistant&&!single&&!state.tested)throw Error('Önce bir öğrenciyi deneyip sonucu kontrol edin.');if(state.assistant&&readingClass()!==state.assistant.classKey)throw Error('Kaynak sınıfla e-Okul sınıfı eşleşmiyor.');if(!ui('confirm').checked)throw Error('Önce eşleşmeleri kontrol edip onay kutusunu işaretleyin.');if(context()!==state.context)throw Error('Sınıf değişti; listeyi yeniden hazırlayın.');if(state.pending)throw Error('Belirsiz kayıt var; işlem raporunu kontrol edin.');stopped=false;state.single=single;state.active=true;notice='Öğrenci açılıyor…';await persist();await tick();});
  ui('stop').onclick=run(async()=>{stopped=true;await pause('Durduruldu. Gönderilmiş kayıt geri alınmaz.');});
