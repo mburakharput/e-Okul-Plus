@@ -10,9 +10,9 @@
     const host=root.host||root;
     const style=document.createElement('style');
     const scope=root.host?'':'#'+root.id+' ';
-    style.textContent=`${scope}.oa-shell-bar{display:flex;align-items:center;gap:7px;padding:11px 12px;border-radius:17px 17px 0 0;background:linear-gradient(120deg,#7464df,#b274c9,#e6a2b6);color:#fff;font:600 13px system-ui;box-sizing:border-box}
-      ${scope}.oa-shell-bar button{border:1px solid #ffffff66;background:#ffffff24;color:white;border-radius:10px;padding:5px 9px;font:600 14px system-ui;cursor:pointer}
-      ${scope}.oa-shell-grip{flex:1;cursor:grab;touch-action:none;user-select:none}
+      style.textContent=`${scope}.oa-shell-bar{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:17px 17px 0 0;background:linear-gradient(120deg,#7464df,#b274c9,#e6a2b6);color:#fff;font:600 13px system-ui;box-sizing:border-box;max-width:100%}
+      ${scope}.oa-shell-bar button{flex:0 0 auto;border:1px solid #ffffff66;background:#ffffff24;color:white;border-radius:10px;padding:4px 10px;font:600 14px system-ui;cursor:pointer;line-height:1.2}
+      ${scope}.oa-shell-grip{flex:1 1 auto;min-width:0;cursor:grab;touch-action:none;user-select:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       ${scope}.oa-shell-bar button:hover{background:#ffffff48}
       ${scope}.oa-menu button:hover{background:#f0eafa!important;box-shadow:0 2px 8px #7464df22}
       ${scope}.oa-menu summary{background:linear-gradient(100deg,#eeeaff,#fff0f5)!important}
@@ -77,11 +77,16 @@
       ${scope}.oa-current-content main,${scope}main{padding:16px!important}
       ${scope}.oa-student-fold{margin:10px 0!important}
       ${scope}input[type=checkbox]{accent-color:#a17ace}
-      ${scope}main{background:#fcf9ff}
+      ${scope}main{background:#fcf9ff;overflow-x:hidden!important;overflow-y:auto!important;word-wrap:break-word;overflow-wrap:break-word}
       ${scope}main>header,${scope}header{background:linear-gradient(120deg,#a68bd7,#d8a1c1)!important}
-      ${scope}main button{border-color:#e4d6ee!important;border-radius:12px!important}
+      ${scope}footer{padding:6px 14px 8px!important;border-top:1px solid #efe7f7!important;background:#faf6ff!important;color:#9380a8!important;font:500 10.5px system-ui!important;text-align:right!important}
+      ${scope}main button{border:1px solid #dfd2ee!important;border-radius:10px!important;background:#f5effd!important;color:#4f3a6e!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important}
+      ${scope}main button:hover:not(:disabled){background:#ebe0fa!important;border-color:#cbb4e8!important}
+      ${scope}main label,${scope}main p,${scope}main small{max-width:100%!important;overflow-wrap:anywhere!important}
+      ${scope}main input[type=file]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+      ${scope}.oa-current-content details>summary{overflow-wrap:anywhere!important;word-break:break-word!important}
       ${scope}.oa-shell-folded{display:none!important}
-      ${scope}main{max-height:calc(100vh - 150px)!important;overflow:auto}`;
+      ${scope}main{max-height:calc(100vh - 150px)!important}`;
     root.append(style);
     for(const summary of root.querySelectorAll('.oa-current-content details>summary')){
       const text=summary.textContent||'';

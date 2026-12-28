@@ -52,7 +52,7 @@ const excelPanel=assistantPanel.nextElementSibling;
  root.querySelector('main > details').before(randomPanel);
  const reloadBooks=document.createElement('button');reloadBooks.id='loadBooks';reloadBooks.textContent='Kitapları getir';randomPanel.before(reloadBooks);
  const autoHint=document.createElement('p');autoHint.textContent='Tüm sınıf seçiliyken öğrenci işaretlemeniz gerekmez. Önerileri hazırlayıp onaylayın; başlattığınızda öğrenciler sırayla açılır, kayıtları kontrol edilir ve sonraki öğrenciye geçilir.';randomPanel.append(autoHint);
- ui('one').before(ui('all'));ui('all').style.cssText='background:#007b78;color:white;font-weight:bold';
+ ui('one').before(ui('all'));ui('all').classList.add('primary');
  const reconcile=document.createElement('button');reconcile.id='reconcile';reconcile.textContent='Bekleyen kaydı kontrol et';ui('stop').after(reconcile);
  let state={queue:[],index:0,active:false,pending:null,tested:false,log:[]},busy=false,notice='Bir öğrenciyi açın; kitap ve öğrenci seçin.',stopped=false;
  const rpc=async(kind)=>{const r=await OAWebExt.runtime.sendMessage({kind,scope:'students',state});if(!r || r.error)throw Error(r?.error || 'Eklenti bağlantısı kesildi.');return r;};

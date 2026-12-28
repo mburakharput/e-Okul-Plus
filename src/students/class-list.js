@@ -396,11 +396,11 @@ globalThis.OAOpenClassList = function () {
       border:1px solid #dce3f4;
       border-radius:9px;
       background:#f8faff;
-      color:#243b72;
+      color:#4f3a6e;
       font:600 12px system-ui;
       cursor:pointer;
     "
-  >📊 Excel'e Aktar</button>
+  >📊 Excel</button>
 
   <button
     id="oa-class-list-word"
@@ -412,11 +412,11 @@ globalThis.OAOpenClassList = function () {
       border:1px solid #dce3f4;
       border-radius:9px;
       background:#f8faff;
-      color:#243b72;
+      color:#4f3a6e;
       font:600 12px system-ui;
       cursor:pointer;
     "
-  >📝 Word'e Aktar</button>
+  >📝 Word</button>
 
   <button
     id="oa-class-list-pdf"
@@ -428,11 +428,11 @@ globalThis.OAOpenClassList = function () {
       border:1px solid #dce3f4;
       border-radius:9px;
       background:#f8faff;
-      color:#243b72;
+      color:#4f3a6e;
       font:600 12px system-ui;
       cursor:pointer;
     "
-  >📄 PDF'e Aktar</button>
+  >📄 PDF</button>
 </div>
 
           <p

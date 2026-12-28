@@ -63,7 +63,8 @@
   const applyBtn = document.createElement('button');
   applyBtn.type = 'button';
   applyBtn.textContent = 'Seçimi Uygula';
-  applyBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-weight:600';
+  applyBtn.className = 'primary';
+  applyBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:10px;cursor:pointer;font-weight:600';
 
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -126,5 +127,6 @@
   row.append(refreshBtn, applyBtn);
   panel.append(title, info, select, onlyEmptyLabel, row, status, kvkk);
   document.body.append(panel);
+  globalThis.OADecoratePanel?.(panel);
   scan();
 })();

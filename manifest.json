@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "e-Okul+",
-  "version": "3.1.9",
+  "version": "3.1.10",
   "description": "e-Okul üzerinde not, tarih, kitaplık, fotoğraf ve sınıf listesi işlemlerini yerel ve KVKK uyumlu hızlandıran eklenti.",
   "permissions": [
     "storage",
