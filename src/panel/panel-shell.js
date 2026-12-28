@@ -19,11 +19,23 @@
       ${scope}.oa-menu p{margin-top:5px}
       ${scope}.oa-menu{font-family:system-ui;color:#554768}
       ${scope}.oa-menu>p:first-child{font-size:16px!important;color:#6e558d!important;line-height:1.5;padding:4px 2px 12px!important;font-weight:700}
-      ${scope}.oa-menu details{border:1px solid #ebdff3;border-radius:16px;margin-bottom:3px;overflow:hidden;background:#ffffffa8}
-      ${scope}.oa-menu summary{list-style:none;padding:13px 14px!important;font-size:13px;color:#796089;position:relative}
-      ${scope}.oa-menu summary:after{content:'⌄';position:absolute;right:14px;font-size:18px;color:#a889ba}
-      ${scope}.oa-menu details[open]>summary:after{content:'⌃'}
-      ${scope}.oa-menu details>div{padding:9px!important;gap:8px!important}
+      ${scope}.oa-menu details{border:1px solid #e6ddf2;border-radius:16px;margin-bottom:4px;overflow:hidden;background:#ffffffd8;transition:box-shadow .2s ease,border-color .2s ease}
+      ${scope}.oa-menu details[open]{border-color:#d4c0ea;box-shadow:0 6px 18px #6f5aa814}
+      ${scope}.oa-menu summary{list-style:none;padding:13px 40px 13px 14px!important;font-size:13px;font-weight:650;color:#624a7d;position:relative;cursor:pointer;transition:background .18s ease}
+      ${scope}.oa-menu summary::-webkit-details-marker{display:none}
+      ${scope}.oa-menu summary:after{content:'';position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid #9677b3;border-bottom:2px solid #9677b3;transform:translateY(-65%) rotate(45deg);transition:transform .22s ease}
+      ${scope}.oa-menu details[open]>summary:after{transform:translateY(-30%) rotate(-135deg)}
+      ${scope}.oa-menu details>div{padding:10px!important;gap:8px!important;animation:oaReveal .2s ease}
+      @keyframes oaReveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+      ${scope}select{appearance:none;-webkit-appearance:none;width:100%;min-height:38px;padding:8px 34px 8px 12px!important;border:1px solid #dfd2ee!important;border-radius:11px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237e6399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 11px center/14px 14px!important;color:#3d2e52!important;font:500 13px/1.35 system-ui!important;box-shadow:0 1px 3px #6d54880d;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+      ${scope}select:hover{border-color:#c6b0e0!important;background-color:#fcf9ff!important}
+      ${scope}select:focus,${scope}select:focus-visible{outline:none!important;border-color:#8b6fd1!important;box-shadow:0 0 0 3px #8b6fd129!important}
+      ${scope}select:disabled{opacity:.55;cursor:not-allowed}
+      ${scope}input[type=text],${scope}input[type=date],${scope}input[type=number],${scope}input[type=file],${scope}textarea{border:1px solid #dfd2ee!important;border-radius:11px!important;background:#fff!important;color:#3d2e52!important;padding:8px 11px!important;font:500 13px/1.4 system-ui!important;box-shadow:0 1px 3px #6d54880a;transition:border-color .18s ease,box-shadow .18s ease}
+      ${scope}input[type=text]:hover,${scope}input[type=date]:hover,${scope}textarea:hover{border-color:#c6b0e0!important}
+      ${scope}input[type=text]:focus,${scope}input[type=date]:focus,${scope}textarea:focus{outline:none!important;border-color:#8b6fd1!important;box-shadow:0 0 0 3px #8b6fd129!important}
+      ${scope}input[type=file]::file-selector-button{border:1px solid #d9c8ee;border-radius:8px;background:#f3ecfc;color:#5e4680;padding:5px 10px;margin-right:8px;font:600 12px system-ui;cursor:pointer;transition:background .15s ease}
+      ${scope}input[type=file]::file-selector-button:hover{background:#e8dcf9}
       ${scope}.oa-action-card{display:flex!important;align-items:center!important;gap:10px!important;text-align:left!important;padding:11px!important;border:1px solid #eee5f4!important;border-radius:14px!important;background:#fff!important;transition:background .16s,box-shadow .16s;color:#514361!important}
       ${scope}.oa-action-card:hover{background:#faf3ff!important;border-color:#d8c2e9!important;box-shadow:0 4px 12px #ab8cc425!important}
       ${scope}.oa-action-card[data-current=true]{background:#f0e8ff!important;border-color:#cbb4ec!important}
@@ -35,15 +47,31 @@
       ${scope}.oa-action-words small{display:block;font-weight:400;color:#93869e;font-size:10px;line-height:1.4;margin-top:3px}
       ${scope}.oa-action-arrow{font-size:22px;color:#b89ac9}
       ${scope}.oa-current-content h3{background:#f2e9fc!important;color:#75558d!important;border-radius:14px!important}
-      ${scope}.oa-current-content details{margin:10px 0;border:1px solid #e8def2;border-radius:15px;background:#fff;overflow:hidden}
-      ${scope}.oa-current-content details>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;position:relative;padding:13px 38px 13px 12px;font:650 13px/1.45 system-ui;color:#70558b;background:linear-gradient(110deg,#f1eafd,#fff5fa);transition:background .18s}
+      ${scope}.oa-current-content details{margin:10px 0;border:1px solid #e6ddf2;border-radius:15px;background:#fff;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease}
+      ${scope}.oa-current-content details[open]{padding-bottom:12px;border-color:#d4c0ea;box-shadow:0 6px 18px #6f5aa814}
+      ${scope}.oa-current-content details[open]> :not(summary){animation:oaReveal .2s ease}
+      ${scope}.oa-current-content details>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;position:relative;padding:13px 40px 13px 12px;font:650 13px/1.45 system-ui;color:#624a7d;background:linear-gradient(110deg,#f1eafd,#fff5fa);transition:background .18s ease}
       ${scope}.oa-current-content details>summary::-webkit-details-marker{display:none}
-      ${scope}.oa-current-content details>summary:before{content:attr(data-oa-icon);display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#ffffffb8;font-size:18px}
-      ${scope}.oa-current-content details>summary:after{content:'⌄';position:absolute;right:15px;color:#a285b8;font-size:20px;transition:transform .18s}
-      ${scope}.oa-current-content details[open]>summary:after{transform:rotate(180deg)}
+      ${scope}.oa-current-content details>summary:before{content:attr(data-oa-icon);display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#ffffffc8;font-size:17px}
+      ${scope}.oa-current-content details>summary:after{content:'';position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid #9677b3;border-bottom:2px solid #9677b3;transform:translateY(-65%) rotate(45deg);transition:transform .22s ease}
+      ${scope}.oa-current-content details[open]>summary:after{transform:translateY(-30%) rotate(-135deg)}
       ${scope}.oa-current-content details>summary:hover{background:linear-gradient(110deg,#eae0fa,#ffeaf4)}
-      ${scope}.oa-current-content details>summary:focus-visible{outline:2px solid #ac89ce;outline-offset:-3px}
-      ${scope}.oa-current-content details[open]{padding-bottom:10px}
+      ${scope}.oa-current-content details>summary:focus-visible{outline:2px solid #9b7fd1;outline-offset:-3px}
+      ${scope}main{scrollbar-width:thin;scrollbar-color:#d0bae8 transparent}
+      ${scope}main::-webkit-scrollbar{width:6px}
+      ${scope}main::-webkit-scrollbar-thumb{background:#d0bae8;border-radius:99px}
+      ${scope}main::-webkit-scrollbar-track{background:transparent}
+      ${scope}#cards,${scope}#people,${scope}#eventStudents,${scope}#preview,${scope}ol{scrollbar-width:thin;scrollbar-color:#d0bae8 transparent}
+      ${scope}#cards{max-height:none!important;overflow:visible!important}
+      ${scope}#cards .card,${scope}.pupil{padding:10px 12px!important;margin:8px 0!important;border:1px solid #e7ddf3!important;border-radius:12px!important;background:#ffffff!important;box-shadow:0 1px 4px #6f5aa80c!important}
+      ${scope}.oa-btn-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      ${scope}.oa-btn-row>button{flex:1 1 auto;margin:0!important}
+      ${scope}label{font-size:12px;font-weight:600;color:#5a4673;margin:8px 0 4px!important}
+      ${scope}main button{font:600 12px system-ui!important;padding:7px 11px!important;border-radius:10px!important;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+      ${scope}main button.primary,${scope}#save{background:linear-gradient(120deg,#5b54df,#7a63de)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 3px 10px #5b54df2c!important}
+      ${scope}main button.primary:hover,${scope}#save:hover{filter:brightness(1.05)}
+      ${scope}main button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none!important}
+      ${scope}#status,${scope}#eventStatus{border-radius:12px!important;border:1px solid #e6ddf2!important;background:#f5f0fb!important;color:#4f3a6e!important;font-size:12px!important;padding:10px 12px!important}
       ${scope}.oa-current-content{padding:0 3px 8px;box-sizing:border-box}
       ${scope}.oa-current-content details> :not(summary){margin-left:12px;margin-right:12px;max-width:calc(100% - 24px);box-sizing:border-box}
       ${scope}.oa-current-content main,${scope}main{padding:16px!important}
@@ -56,7 +84,7 @@
     root.append(style);
     for(const summary of root.querySelectorAll('.oa-current-content details>summary')){
       const text=summary.textContent||'';
-      summary.dataset.oaIcon=text.includes('Toplu Sil')?'🧹':text.includes('Geçmişi')?'🕘':text.includes('Kitap ekle')?'📚':'✨';
+      summary.dataset.oaIcon=text.includes('Toplu Sil')||text.includes('Silme')?'🧹':text.includes('Geçmişi')?'🕘':text.includes('Kitap ekle')?'📚':text.includes('Dosya aktar')||text.includes('Dosyadan')?'📂':'✨';
     }
     const tips={'Seçilen kitapları ekle':'Listede görünen kitapları seçili e-Okul sınıfına sırayla ekler.','Durdur':'Yeni kitap gönderimini durdurur. Gönderilmiş kayıt geri alınmaz.','Seçilen kitaplar':'Yüklenecek kitap adlarını ve sayfa sayılarını gösterir.','Sınıfa göre kitap seç':'Hazır kitap listesini seçtiğiniz sınıf düzeyine göre daraltır.','İşlem Geçmişi':'Önceki işlemleri ve sonuçlarını gösterir.','Hazır listeye dön':'Yüklediğiniz dosya yerine hazır kitap kataloğunu açar.','Rapor indir':'İşlem sonuçlarını dosya olarak indirir.'};
     for(const el of root.querySelectorAll('summary,button,select,input[type=file]'))if(!el.title){

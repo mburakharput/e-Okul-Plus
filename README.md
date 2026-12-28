@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="Version 3.1.7" />
+  <img src="docs/badges/version.svg" alt="Version 3.1.8" />
   <img src="docs/badges/manifest.svg" alt="Manifest V3" />
   <img src="docs/badges/browser.svg" alt="Chrome &amp; Edge" />
   <img src="docs/badges/privacy.svg" alt="100% Local" />
