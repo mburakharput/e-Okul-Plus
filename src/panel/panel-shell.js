@@ -64,7 +64,7 @@
       el.title=tips[text]||(text.includes('Toplu Sil')?'Seçili sınıfın kitaplarını silme seçeneklerini açar.':el.matches('input[type=file]')?'Word, Excel, metin içeren PDF, CSV veya JSON kitap listesi seçin.':el.matches('select')?'Hazır kitap listesi için sınıf düzeyini seçin.':text?'Bu bölümü açmak veya kapatmak için tıklayın.':'');
     }
     const bar=document.createElement('div');bar.className='oa-shell-bar';
-    const grip=document.createElement('span');grip.className='oa-shell-grip';grip.textContent='🌷 e-Okul+ · '+OAWebExt.runtime.getManifest().version;grip.title='Tutun ve istediğiniz konuma sürükleyin';
+    const grip=document.createElement('span');grip.className='oa-shell-grip';grip.style.cssText='display:inline-flex;align-items:center;gap:7px;';const logo=document.createElement('img');logo.src=OAWebExt.runtime.getURL('icons/icon32.png');logo.alt='e-Okul+';logo.style.cssText='width:20px;height:20px;border-radius:5px;flex:none;display:block;';grip.append(logo,document.createTextNode('e-Okul+ · '+OAWebExt.runtime.getManifest().version));grip.title='Tutun ve istediğiniz konuma sürükleyin';
     const fold=document.createElement('button');fold.type='button';fold.title='Menüyü küçült / aç';
     bar.append(grip,fold);root.prepend(bar);
     const previousHeader=root.querySelector('header');
