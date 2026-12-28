@@ -22,6 +22,13 @@
     distinct[0].click();return;
   }
   if(key==='class-list'){
+    if(!/\/IOK11012\.aspx$/i.test(location.pathname)){
+      if(dirty&&!confirm('Bu ekranda kaydedilmemiş değişiklikler olabilir. Diğer işleme geçilsin mi?'))return;
+      if(globalThis.OAPace?.isEnabled?.()&&!(await globalThis.OAPace.waitNavigation('menu')))return;
+      sessionStorage.setItem('oa:open-class-list','1');
+      location.assign('/IlkOgretim/OKL/IOK11012.aspx');
+      return;
+    }
     globalThis.OAOpenClassList?.();
     return;
   }if(dirty&&!confirm('Bu ekranda kaydedilmemiş değişiklikler olabilir. Diğer işleme geçilsin mi?'))return;if(globalThis.OAPace?.isEnabled?.()&&!(await globalThis.OAPace.waitNavigation('menu')))return;for(const k of Object.keys(sessionStorage))if(k.startsWith('oa:guidance-auto:')||k.startsWith('oa:auto-remarks:'))sessionStorage.removeItem(k);openMenu(key);const target='/IlkOgretim/OKL/'+item[3];const samePage=location.pathname.toLowerCase()===target.split('#')[0].toLowerCase();location.assign(target);if(samePage)location.reload();}

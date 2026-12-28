@@ -479,4 +479,8 @@ globalThis.OAOpenClassList = function () {
     panel.hidden = false;
 loadClasses();
   };
+  if (window === window.top && /\/IOK11012\.aspx$/i.test(location.pathname) && (sessionStorage.getItem('oa:open-class-list') === '1' || location.hash === '#oa-class-list')) {
+    sessionStorage.removeItem('oa:open-class-list');
+    setTimeout(() => globalThis.OAOpenClassList?.(), 250);
+  }
 })();
