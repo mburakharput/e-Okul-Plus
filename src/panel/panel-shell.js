@@ -75,6 +75,7 @@
       ${scope}.oa-current-content{padding:0 3px 8px;box-sizing:border-box}
       ${scope}.oa-current-content details> :not(summary){margin-left:12px;margin-right:12px;max-width:calc(100% - 24px);box-sizing:border-box}
       ${scope}.oa-current-content main,${scope}main{padding:16px!important}
+      ${scope}.oa-student-fold{margin:10px 0!important}
       ${scope}input[type=checkbox]{accent-color:#a17ace}
       ${scope}main{background:#fcf9ff}
       ${scope}main>header,${scope}header{background:linear-gradient(120deg,#a68bd7,#d8a1c1)!important}
@@ -84,7 +85,79 @@
     root.append(style);
     for(const summary of root.querySelectorAll('.oa-current-content details>summary')){
       const text=summary.textContent||'';
-      summary.dataset.oaIcon=text.includes('Toplu Sil')||text.includes('Silme')?'🧹':text.includes('Geçmişi')?'🕘':text.includes('Kitap ekle')?'📚':text.includes('Dosya aktar')||text.includes('Dosyadan')?'📂':'✨';
+      summary.dataset.oaIcon=text.includes('Toplu Sil')||text.includes('Silme')?'🧹':text.includes('Geçmişi')?'🕘':text.includes('Kitap ekle')?'📚':text.includes('Dosya aktar')||text.includes('Dosyadan')?'📂':text.includes('Öğrenci Listesi')?'👥':'✨';
+    }
+    // Automatically wrap long student lists in a collapsible card with 700+ bulk filter controls.
+    for(const listId of ['cards','people','eventStudents']){
+      const list=root.getElementById?root.getElementById(listId):root.querySelector('#'+listId);
+      if(!list||list.closest('.oa-student-fold'))continue;
+      const fold=document.createElement('details');
+      fold.className='oa-student-fold';
+      fold.open=false;
+      const sum=document.createElement('summary');
+      sum.dataset.oaIcon='👥';
+      sum.textContent='Öğrenci Listesi';
+      const bar=document.createElement('div');
+      bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 4px;';
+      const numLabel=document.createElement('label');
+      numLabel.style.cssText='display:inline-flex;align-items:center;gap:4px;margin:0!important;font-size:11px;font-weight:600;color:#5a4673';
+      const threshold=document.createElement('input');
+      threshold.type='number';
+      threshold.min='1';
+      threshold.value='700';
+      threshold.style.cssText='width:68px!important;padding:4px 6px!important;font-size:11.5px!important;min-height:28px';
+      numLabel.append('No sınırı:',threshold);
+      const excludeBtn=document.createElement('button');
+      excludeBtn.type='button';
+      excludeBtn.textContent='700+ dışarıda';
+      excludeBtn.title='Sınır ve üzeri numaralı öğrencilerin işaretini kaldır, altındakileri seç';
+      excludeBtn.style.cssText='padding:5px 8px!important;font-size:11px!important;margin:0!important';
+      const onlyBtn=document.createElement('button');
+      onlyBtn.type='button';
+      onlyBtn.textContent='Yalnız 700+';
+      onlyBtn.title='Yalnız sınır ve üzeri numaralı öğrencileri seç';
+      onlyBtn.style.cssText='padding:5px 8px!important;font-size:11px!important;margin:0!important';
+      const syncLabels=()=>{
+        const lim=Math.max(1,Number(threshold.value)||700);
+        excludeBtn.textContent=`${lim}+ dışarıda`;
+        onlyBtn.textContent=`Yalnız ${lim}+`;
+      };
+      threshold.oninput=syncLabels;
+      const applyFilter=mode=>{
+        const lim=Math.max(1,Number(threshold.value)||700);
+        const checks=[...list.querySelectorAll('input[type=checkbox]')].filter(c=>!c.disabled);
+        let selected=0;
+        for(const c of checks){
+          const rowText=(c.closest('.card,.pupil,label,summary')||c.parentElement)?.textContent||'';
+          const m=rowText.match(/\b(\d{1,6})\b/);
+          if(!m)continue;
+          const no=Number(m[1]);
+          const shouldCheck=mode==='only'?no>=lim:no<lim;
+          if(c.checked!==shouldCheck){
+            c.checked=shouldCheck;
+            c.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          if(shouldCheck)selected++;
+        }
+        updateCount();
+        sum.title=`${selected} öğrenci seçili (sınır: ${lim})`;
+      };
+      excludeBtn.onclick=()=>applyFilter('exclude');
+      onlyBtn.onclick=()=>applyFilter('only');
+      bar.append(numLabel,excludeBtn,onlyBtn);
+      const updateCount=()=>{
+        const n=list.querySelectorAll('.card,.pupil,input[type=checkbox]').length?list.querySelectorAll('input[type=checkbox]').length:0;
+        const checked=list.querySelectorAll('input[type=checkbox]:checked').length;
+        sum.textContent=n?`Öğrenci Listesi (${checked}/${n} seçili)`:'Öğrenci Listesi';
+      };
+      list.parentElement.insertBefore(fold,list);
+      fold.append(sum,bar,list);
+      updateCount();
+      try{
+        const obs=new MutationObserver(updateCount);
+        obs.observe(list,{childList:true,subtree:true});
+      }catch{}
+      list.addEventListener('change',updateCount,true);
     }
     const tips={'Seçilen kitapları ekle':'Listede görünen kitapları seçili e-Okul sınıfına sırayla ekler.','Durdur':'Yeni kitap gönderimini durdurur. Gönderilmiş kayıt geri alınmaz.','Seçilen kitaplar':'Yüklenecek kitap adlarını ve sayfa sayılarını gösterir.','Sınıfa göre kitap seç':'Hazır kitap listesini seçtiğiniz sınıf düzeyine göre daraltır.','İşlem Geçmişi':'Önceki işlemleri ve sonuçlarını gösterir.','Hazır listeye dön':'Yüklediğiniz dosya yerine hazır kitap kataloğunu açar.','Rapor indir':'İşlem sonuçlarını dosya olarak indirir.'};
     for(const el of root.querySelectorAll('summary,button,select,input[type=file]'))if(!el.title){
